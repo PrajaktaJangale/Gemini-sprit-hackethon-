@@ -1,0 +1,47 @@
+{
+  "mode": "cache",
+  "max_abs_score": 0.020879,
+  "score_type": "raw_score",
+  "top_effects": [
+    {
+      "output_type": "SC_GENE_EXPRESSION",
+      "gene_symbol": "ENSG00000279641",
+      "track_name": "UBERON:0000178_CL:0001054_scRNA-seq 10X 5-cellranger-cell",
+      "ontology_curie": "",
+      "raw_score": -0.020878851413726807,
+      "quantile_score": null
+    },
+    {
+      "output_type": "SC_GENE_EXPRESSION",
+      "gene_symbol": "ENSG00000262730",
+      "track_name": "UBERON:0000178_CL:0001054_scRNA-seq 10X 3-cellranger-nuclear",
+      "ontology_curie": "",
+      "raw_score": 0.01976466178894043,
+      "quantile_score": null
+    },
+    {
+      "output_type": "SC_GENE_EXPRESSION",
+      "gene_symbol": "ENSG00000262730",
+      "track_name": "UBERON:0000178_CL:0001054_scRNA-seq 10X 5-cellranger-cell",
+      "ontology_curie": "",
+      "raw_score": 0.017203569412231445,
+      "quantile_score": null
+    },
+    {
+      "output_type": "SC_GENE_EXPRESSION",
+      "gene_symbol": "ENSG00000279641",
+      "track_name": "UBERON:0000178_CL:0001054_scRNA-seq 10X 3-cellranger-cell",
+      "ontology_curie": "",
+      "raw_score": -0.01714348793029785,
+      "quantile_score": null
+    },
+    {
+      "output_type": "SC_GENE_EXPRESSION",
+      "gene_symbol": "ENSG00000264772",
+      "track_name": "UBERON:0000178_CL:0001054_scRNA-seq 10X 5-cellranger-cell",
+      "ontology_curie": "",
+      "raw_score": 0.016799449920654297,
+      "quantile_score": null
+    }
+  ]
+}

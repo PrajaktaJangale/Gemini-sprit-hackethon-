@@ -1,0 +1,6 @@
+{
+  "name": "VUS Reclassification (AlphaGenome + Gemini)",
+  "description": "Research-use genomic variant reclassification workflow featuring VCF upload, agent trace, ACMG classifications table, and tumor board report.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

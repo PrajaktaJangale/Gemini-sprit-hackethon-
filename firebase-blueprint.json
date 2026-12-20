@@ -1,0 +1,141 @@
+{
+  "entities": {
+    "AnalysisCase": {
+      "title": "AnalysisCase",
+      "description": "A saved Vari(AI)ntLens genomic variant analysis case with live evidence, ACMG classifications, Tumor Board report, and expert review sign-off.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Authenticated owner Firebase UID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "caseId": {
+          "type": "string",
+          "description": "Unique case identifier",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sourceFile": {
+          "type": "string",
+          "description": "Uploaded VCF filename",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "assembly": {
+          "type": "string",
+          "description": "Reference genome assembly (e.g. GRCh38)",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "model": {
+          "type": "string",
+          "description": "Gemini model identifier used for synthesis",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "totalVariants": {
+          "type": "number",
+          "description": "Total number of variants evaluated"
+        },
+        "pathogenicOrLikely": {
+          "type": "number",
+          "description": "Count of Pathogenic / Likely Pathogenic variants"
+        },
+        "vus": {
+          "type": "number",
+          "description": "Count of VUS variants"
+        },
+        "benignOrLikely": {
+          "type": "number",
+          "description": "Count of Benign / Likely Benign variants"
+        },
+        "meanConfidence": {
+          "type": "number",
+          "description": "Mean classification confidence between 0 and 1"
+        },
+        "pipelineMode": {
+          "type": "string",
+          "description": "Pipeline and AlphaGenome mode summary",
+          "maxLength": 128
+        },
+        "headline": {
+          "type": "string",
+          "description": "Primary case headline",
+          "maxLength": 240
+        },
+        "reportMarkdown": {
+          "type": "string",
+          "description": "Tumor Board Dossier in Markdown format",
+          "maxLength": 50000
+        },
+        "analysisPayload": {
+          "type": "object",
+          "description": "Structured native map containing agentTrace, evidence, classifications, summary, and tumorBoardReport"
+        },
+        "reviewStatus": {
+          "type": "string",
+          "description": "Expert review lifecycle state",
+          "enum": ["pending_review", "in_review", "signed_off"]
+        },
+        "reviewerName": {
+          "type": "string",
+          "description": "Display name of the reviewing expert",
+          "maxLength": 120
+        },
+        "reviewerNotes": {
+          "type": "string",
+          "description": "Tumor board reviewer notes",
+          "maxLength": 4000
+        },
+        "acmgOverrides": {
+          "type": "object",
+          "description": "Per-variant reviewer ACMG criteria adjustments and tier overrides"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-modified timestamp"
+        }
+      },
+      "required": [
+        "ownerId",
+        "caseId",
+        "sourceFile",
+        "assembly",
+        "model",
+        "totalVariants",
+        "pathogenicOrLikely",
+        "vus",
+        "benignOrLikely",
+        "meanConfidence",
+        "pipelineMode",
+        "headline",
+        "reportMarkdown",
+        "analysisPayload",
+        "reviewStatus",
+        "reviewerName",
+        "reviewerNotes",
+        "acmgOverrides",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/cases/{caseId}": {
+      "schema": {
+        "$ref": "#/entities/AnalysisCase"
+      },
+      "description": "User-owned saved genomic variant analysis cases with expert review state."
+    }
+  }
+}

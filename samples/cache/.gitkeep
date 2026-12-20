@@ -1,0 +1,2 @@
+# Placeholder directory for optional precomputed AlphaGenome score JSON files:
+# samples/cache/<chrom>-<pos>-<ref>-<alt>.json

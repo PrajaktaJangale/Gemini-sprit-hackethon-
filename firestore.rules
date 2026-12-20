@@ -1,0 +1,173 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidReviewStatus(status) {
+      return status is string && status in ['pending_review', 'in_review', 'signed_off'];
+    }
+
+    // Validation Blueprint synchronized verbatim with firebase-blueprint.json
+    function isValidAnalysisCase(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'caseId',
+          'sourceFile',
+          'assembly',
+          'model',
+          'totalVariants',
+          'pathogenicOrLikely',
+          'vus',
+          'benignOrLikely',
+          'meanConfidence',
+          'pipelineMode',
+          'headline',
+          'reportMarkdown',
+          'analysisPayload',
+          'reviewStatus',
+          'reviewerName',
+          'reviewerNotes',
+          'acmgOverrides',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'caseId',
+          'sourceFile',
+          'assembly',
+          'model',
+          'totalVariants',
+          'pathogenicOrLikely',
+          'vus',
+          'benignOrLikely',
+          'meanConfidence',
+          'pipelineMode',
+          'headline',
+          'reportMarkdown',
+          'analysisPayload',
+          'reviewStatus',
+          'reviewerName',
+          'reviewerNotes',
+          'acmgOverrides',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId.size() >= 1
+        && data.ownerId.size() <= 128
+        && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.ownerId == request.auth.uid
+        && data.caseId is string
+        && data.caseId.size() >= 1
+        && data.caseId.size() <= 64
+        && data.caseId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.sourceFile is string
+        && data.sourceFile.size() >= 1
+        && data.sourceFile.size() <= 128
+        && data.assembly is string
+        && data.assembly.size() >= 1
+        && data.assembly.size() <= 32
+        && data.model is string
+        && data.model.size() >= 1
+        && data.model.size() <= 64
+        && data.totalVariants is number
+        && data.totalVariants >= 0
+        && data.totalVariants <= 100
+        && data.pathogenicOrLikely is number
+        && data.pathogenicOrLikely >= 0
+        && data.pathogenicOrLikely <= 100
+        && data.vus is number
+        && data.vus >= 0
+        && data.vus <= 100
+        && data.benignOrLikely is number
+        && data.benignOrLikely >= 0
+        && data.benignOrLikely <= 100
+        && data.meanConfidence is number
+        && data.meanConfidence >= 0
+        && data.meanConfidence <= 1
+        && data.pipelineMode is string
+        && data.pipelineMode.size() <= 128
+        && data.headline is string
+        && data.headline.size() <= 240
+        && data.reportMarkdown is string
+        && data.reportMarkdown.size() <= 50000
+        && data.analysisPayload is map
+        && isValidReviewStatus(data.reviewStatus)
+        && data.reviewerName is string
+        && data.reviewerName.size() <= 120
+        && data.reviewerNotes is string
+        && data.reviewerNotes.size() <= 4000
+        && data.acmgOverrides is map
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /cases/{caseId} {
+      allow get: if isSignedIn()
+        && isValidId(caseId)
+        && existing().ownerId == request.auth.uid;
+
+      allow list: if isSignedIn()
+        && existing().ownerId == request.auth.uid;
+
+      allow create: if isVerifiedUser()
+        && isValidId(caseId)
+        && isValidAnalysisCase(incoming())
+        && incoming().caseId == caseId
+        && incoming().reviewStatus in ['pending_review', 'in_review']
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(caseId)
+        && isValidAnalysisCase(incoming())
+        && existing().ownerId == request.auth.uid
+        && existing().reviewStatus != 'signed_off'
+        && incoming().ownerId == existing().ownerId
+        && incoming().caseId == existing().caseId
+        && incoming().sourceFile == existing().sourceFile
+        && incoming().assembly == existing().assembly
+        && incoming().model == existing().model
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'reviewStatus',
+            'reviewerName',
+            'reviewerNotes',
+            'acmgOverrides',
+            'updatedAt'
+          ])
+        );
+
+      allow delete: if isVerifiedUser()
+        && isValidId(caseId)
+        && existing().ownerId == request.auth.uid;
+    }
+  }
+}
